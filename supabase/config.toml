@@ -1,0 +1,23 @@
+# Mankind Foundation Ghana Patient Registration System
+# Supabase Configuration
+
+[settings]
+api_host = "https://api.supabase.com"
+api_base = "/v1"
+
+[auth]
+type = "jwt"
+jwt_secret = "your_jwt_secret_here"
+
+[database]
+# Database connection settings will be configured automatically
+# when you connect your Supabase project
+
+[storage]
+# Storage settings for file uploads (if needed)
+
+[realtime]
+# Real-time subscriptions settings
+
+[edge_functions]
+# Edge functions configuration (if needed)
