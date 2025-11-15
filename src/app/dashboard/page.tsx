@@ -53,12 +53,13 @@ async function getDashboardStats(): Promise<DashboardStats> {
       .from('visits')
       .select(`
         location_id,
-        location:locations(name)
+        locations(name)
       `)
       .eq('visit_date', today)
 
     const locationCounts = visitsByLocation?.reduce((acc, visit) => {
-      const locationName = visit.location?.name || 'Unknown'
+      const locations = visit.locations as unknown as { name: string } | null
+      const locationName = locations?.name || 'Unknown'
       acc[locationName] = (acc[locationName] || 0) + 1
       return acc
     }, {} as Record<string, number>) || {}
@@ -74,7 +75,7 @@ async function getDashboardStats(): Promise<DashboardStats> {
       .select(`
         *,
         patients(first_name, last_name, patient_ref),
-        location:locations(name),
+        locations(name),
         staff(name)
       `)
       .order('check_in_time', { ascending: false })
@@ -220,29 +221,35 @@ export default async function DashboardPage() {
             {stats.recent_visits.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No recent visits</p>
             ) : (
-              stats.recent_visits.map((visit) => (
-                <div key={visit.id} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">
-                      {visit.patients?.first_name} {visit.patients?.last_name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {visit.patients?.patient_ref} • {visit.locations?.name}
-                    </p>
+              stats.recent_visits.map((visit) => {
+                const patients = visit.patients as unknown as { first_name: string; last_name: string; patient_ref: string } | null
+                const locations = visit.locations as unknown as { name: string } | null
+                const staff = visit.staff as unknown as { name: string } | null
+                
+                return (
+                  <div key={visit.id} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">
+                        {patients?.first_name} {patients?.last_name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {patients?.patient_ref} • {locations?.name}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-900">
+                        {new Date(visit.check_in_time).toLocaleTimeString('en-US', { 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {staff?.name}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-900">
-                      {new Date(visit.check_in_time).toLocaleTimeString('en-US', { 
-                        hour: '2-digit', 
-                        minute: '2-digit' 
-                      })}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {visit.staff?.name}
-                    </p>
-                  </div>
-                </div>
-              ))
+                )
+              })
             )}
           </div>
         </div>
