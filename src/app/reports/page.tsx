@@ -6,7 +6,7 @@ import ReportsDashboard from '../../components/ReportsDashboard'
 import { ReportData } from '../../types/reports'
 
 async function getReportData(): Promise<ReportData> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   try {
     // Get all patients

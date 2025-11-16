@@ -24,7 +24,7 @@ function formatTime(value: string | null | undefined) {
 }
 
 async function getVisits(): Promise<VisitWithDetails[]> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   try {
     const { data: visits, error } = await supabase

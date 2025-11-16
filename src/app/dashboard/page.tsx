@@ -18,7 +18,7 @@ function formatTime(value: string | null | undefined) {
 }
 
 async function getDashboardStats(): Promise<DashboardStats> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   try {
     // Get total patients

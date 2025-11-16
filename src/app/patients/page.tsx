@@ -7,7 +7,7 @@ import { UserIcon, SearchIcon, PlusIcon, EyeIcon } from 'lucide-react'
 import Link from 'next/link'
 
 async function getPatients(): Promise<PatientWithDetails[]> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   try {
     const { data: patients, error } = await supabase
