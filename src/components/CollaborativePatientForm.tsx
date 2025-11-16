@@ -5,10 +5,8 @@ import PatientRegistrationForm from './PatientRegistrationForm'
 import VisitForm from './VisitForm'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase-client'
-import { Database } from '../types/database'
+import type { Patient } from '../types/database'
 import { toast } from 'sonner'
-
-type Patient = Database['public']['Tables']['patients']['Row']
 
 interface CollaborativePatientFormProps {
   patientId?: string

@@ -3,8 +3,25 @@
 
 import { createServerSupabaseClient } from '../../lib/supabase-server'
 import { VisitWithDetails } from '../../types/database'
-import { CalendarIcon, ClockIcon, UserIcon, MapPinIcon, PlusIcon, SearchIcon } from 'lucide-react'
+import { CalendarIcon, ClockIcon, UserIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import Link from 'next/link'
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return 'N/A'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'N/A'
+  return date.toLocaleDateString()
+}
+
+function formatTime(value: string | null | undefined) {
+  if (!value) return 'N/A'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'N/A'
+  return date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 async function getVisits(): Promise<VisitWithDetails[]> {
   const supabase = createServerSupabaseClient()
@@ -14,9 +31,9 @@ async function getVisits(): Promise<VisitWithDetails[]> {
       .from('visits')
       .select(`
         *,
-        patients(first_name, last_name, patient_ref),
-        locations(name),
-        staff(name)
+        patient:patients(first_name, last_name, patient_ref),
+        location:locations(name),
+        registered_by_staff:staff(name)
       `)
       .order('check_in_time', { ascending: false })
       .limit(100)
@@ -65,7 +82,7 @@ export default async function VisitsPage() {
               <CalendarIcon className="h-6 w-6 text-blue-600" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Today's Visits</p>
+              <p className="text-sm font-medium text-gray-600">Today&apos;s Visits</p>
               <p className="text-2xl font-bold text-gray-900">{todayVisits.length}</p>
             </div>
           </div>
@@ -168,25 +185,22 @@ export default async function VisitsPage() {
                         </div>
                         <div className="ml-3">
                           <div className="text-sm font-medium text-gray-900">
-                            {visit.patients?.first_name} {visit.patients?.last_name}
+                            {visit.patient?.first_name} {visit.patient?.last_name}
                           </div>
                           <div className="text-sm text-gray-500">
-                            {visit.patients?.patient_ref}
+                            {visit.patient?.patient_ref}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(visit.check_in_time).toLocaleTimeString('en-US', {
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
+                      {formatTime(visit.check_in_time)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {visit.locations?.name}
+                      {visit.location?.name}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {visit.staff?.name}
+                      {visit.registered_by_staff?.name}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button className="text-green-600 hover:text-green-900">
@@ -251,39 +265,33 @@ export default async function VisitsPage() {
                         </div>
                         <div className="ml-3">
                           <div className="text-sm font-medium text-gray-900">
-                            {visit.patients?.first_name} {visit.patients?.last_name}
+                            {visit.patient?.first_name} {visit.patient?.last_name}
                           </div>
                           <div className="text-sm text-gray-500">
-                            {visit.patients?.patient_ref}
+                            {visit.patient?.patient_ref}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(visit.visit_date).toLocaleDateString()}
+                      {formatDate(visit.visit_date)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       <div>
-                        <div>In: {new Date(visit.check_in_time).toLocaleTimeString('en-US', {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}</div>
+                        <div>In: {formatTime(visit.check_in_time)}</div>
                         {visit.check_out_time && (
-                          <div>Out: {new Date(visit.check_out_time).toLocaleTimeString('en-US', {
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}</div>
+                          <div>Out: {formatTime(visit.check_out_time)}</div>
                         )}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {visit.locations?.name}
+                      {visit.location?.name}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {serviceCount} service{serviceCount !== 1 ? 's' : ''}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {visit.staff?.name}
+                      {visit.registered_by_staff?.name}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${

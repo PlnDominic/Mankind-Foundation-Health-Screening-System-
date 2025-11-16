@@ -5,7 +5,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
 export function createServerSupabaseClient() {
-  const cookieStore = cookies()
+  const cookieStore = cookies() as unknown as Awaited<ReturnType<typeof cookies>>
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -28,7 +28,7 @@ export function createServerSupabaseClient() {
 
 // Admin client for server-side operations (requires service role key)
 export function createAdminSupabaseClient() {
-  const cookieStore = cookies()
+  const cookieStore = cookies() as unknown as Awaited<ReturnType<typeof cookies>>
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

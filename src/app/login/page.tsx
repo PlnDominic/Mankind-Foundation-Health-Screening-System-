@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn, signUp } from '@/lib/auth'
@@ -8,7 +8,7 @@ import { validateSignUpForm, formatPhoneNumber } from '@/lib/auth-validations'
 import { Toaster, toast } from 'sonner'
 import { Eye, EyeOff, User, Mail, Phone, Lock, UserPlus } from 'lucide-react'
 
-export default function AuthPage() {
+function AuthContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   
@@ -63,6 +63,7 @@ export default function AuthPage() {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           phone: formattedPhone,
+          role: 'data_entry', // Default role for new users
         })
         
         toast.success('Account created successfully! Please check your email for verification.')
@@ -304,5 +305,17 @@ export default function AuthPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex min-h-screen w-full items-center justify-center">
+        <p className="text-sm text-gray-600">Loading...</p>
+      </div>
+    }>
+      <AuthContent />
+    </Suspense>
   )
 }

@@ -36,8 +36,8 @@ export const patientRegistrationSchema = z.object({
     }, 'Please enter a valid phone number'),
   
   address: z.string()
-    .optional()
-    .max(200, 'Address must be less than 200 characters'),
+    .max(200, 'Address must be less than 200 characters')
+    .optional(),
   
   consent_given: z.boolean()
     .refine((consent) => consent === true, {
@@ -47,9 +47,9 @@ export const patientRegistrationSchema = z.object({
   consent_timestamp: z.string().optional(),
   
   emergency_contact_name: z.string()
-    .optional()
     .max(100, 'Emergency contact name must be less than 100 characters')
-    .regex(/^[a-zA-Z\s'-]+$/, 'Emergency contact name can only contain letters, spaces, hyphens, and apostrophes'),
+    .regex(/^[a-zA-Z\s'-]+$/, 'Emergency contact name can only contain letters, spaces, hyphens, and apostrophes')
+    .optional(),
   
   emergency_contact_phone: z.string()
     .optional()

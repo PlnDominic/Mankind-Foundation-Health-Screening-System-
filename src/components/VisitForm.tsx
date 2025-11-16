@@ -136,7 +136,7 @@ export default function VisitForm({ onSuccess, preSelectedPatient }: VisitFormPr
   const handleServiceToggle = (serviceId: string) => {
     const currentServices = watchServices || []
     if (currentServices.includes(serviceId)) {
-      setValue('services', currentServices.filter(id => id !== serviceId))
+      setValue('services', currentServices.filter((id: string) => id !== serviceId))
     } else {
       setValue('services', [...currentServices, serviceId])
     }

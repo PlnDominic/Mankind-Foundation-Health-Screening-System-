@@ -27,19 +27,25 @@ export function exportPatientsToCSV(patients: Patient[], filename: string = 'pat
 }
 
 export function exportVisitsToCSV(visits: any[], filename: string = 'visits.csv') {
-  const csv = Papa.unparse(visits.map(visit => ({
-    'Visit ID': visit.id,
-    'Patient ID': visit.patients?.patient_ref || '',
-    'Patient Name': `${visit.patients?.first_name || ''} ${visit.patients?.last_name || ''}`,
-    'Visit Date': visit.visit_date,
-    'Location': visit.locations?.name || '',
-    'Check-in Time': visit.check_in_time ? new Date(visit.check_in_time).toLocaleString() : '',
-    'Check-out Time': visit.check_out_time ? new Date(visit.check_out_time).toLocaleString() : '',
-    'Services': Array.isArray(visit.services) ? visit.services.length : 0,
-    'Status': visit.check_out_time ? 'Completed' : 'Active',
-    'Registered By': visit.staff?.name || '',
-    'Notes': visit.notes || '',
-  })))
+  const csv = Papa.unparse(visits.map(visit => {
+    const patient = visit.patient || visit.patients
+    const location = visit.location || visit.locations
+    const registeredByStaff = visit.registered_by_staff || visit.staff
+
+    return {
+      'Visit ID': visit.id,
+      'Patient ID': patient?.patient_ref || '',
+      'Patient Name': `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim(),
+      'Visit Date': visit.visit_date,
+      'Location': location?.name || '',
+      'Check-in Time': visit.check_in_time ? new Date(visit.check_in_time).toLocaleString() : '',
+      'Check-out Time': visit.check_out_time ? new Date(visit.check_out_time).toLocaleString() : '',
+      'Services': Array.isArray(visit.services) ? visit.services.length : 0,
+      'Status': visit.check_out_time ? 'Completed' : 'Active',
+      'Registered By': registeredByStaff?.name || '',
+      'Notes': visit.notes || '',
+    }
+  }))
 
   downloadFile(csv, filename, 'text/csv')
 }
@@ -69,7 +75,7 @@ export function exportPatientsToPDF(patients: Patient[], filename: string = 'pat
   doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 105, 40, { align: 'center' })
 
   // Table data
-  const tableData = patients.map(patient => [
+  const tableData = patients.map((patient) => [
     patient.patient_ref,
     `${patient.first_name} ${patient.last_name}`,
     patient.dob,
@@ -78,7 +84,7 @@ export function exportPatientsToPDF(patients: Patient[], filename: string = 'pat
     patient.phone || '',
     patient.consent_given ? 'Yes' : 'No',
     new Date(patient.created_at).toLocaleDateString(),
-  ])
+  ]) as (string | number)[][]
 
   // Table
   (doc as any).autoTable({
@@ -113,15 +119,20 @@ export function exportVisitsToPDF(visits: any[], filename: string = 'visits.pdf'
   doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 105, 40, { align: 'center' })
 
   // Table data
-  const tableData = visits.map(visit => [
-    visit.patients?.patient_ref || '',
-    `${visit.patients?.first_name || ''} ${visit.patients?.last_name || ''}`,
-    visit.visit_date,
-    visit.locations?.name || '',
-    visit.check_in_time ? new Date(visit.check_in_time).toLocaleTimeString() : '',
-    visit.check_out_time ? new Date(visit.check_out_time).toLocaleTimeString() : 'Active',
-    Array.isArray(visit.services) ? visit.services.length : 0,
-  ])
+  const tableData = visits.map((visit) => {
+    const patient = visit.patient || visit.patients
+    const location = visit.location || visit.locations
+
+    return [
+      patient?.patient_ref || '',
+      `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim(),
+      visit.visit_date,
+      location?.name || '',
+      visit.check_in_time ? new Date(visit.check_in_time).toLocaleTimeString() : '',
+      visit.check_out_time ? new Date(visit.check_out_time).toLocaleTimeString() : 'Active',
+      Array.isArray(visit.services) ? visit.services.length : 0,
+    ]
+  }) as (string | number)[][]
 
   // Table
   (doc as any).autoTable({
@@ -172,8 +183,14 @@ function calculateAge(dob: string): number {
 
 // Report Generation Functions
 export function generateMonthlyReport(patients: Patient[], visits: any[], month: string) {
-  const monthlyPatients = patients.filter(p => p.created_at.startsWith(month))
-  const monthlyVisits = visits.filter(v => v.visit_date.startsWith(month))
+  const monthlyPatients = patients.filter(p => {
+    const createdAt = p.created_at ?? ''
+    return typeof createdAt === 'string' && createdAt.startsWith(month)
+  })
+  const monthlyVisits = visits.filter(v => {
+    const visitDate = v.visit_date ?? ''
+    return typeof visitDate === 'string' && visitDate.startsWith(month)
+  })
   
   return {
     month,
@@ -185,7 +202,8 @@ export function generateMonthlyReport(patients: Patient[], visits: any[], month:
       other: monthlyPatients.filter(p => p.sex === 'other').length,
     },
     visitsByLocation: monthlyVisits.reduce((acc, visit) => {
-      const location = visit.locations?.name || 'Unknown'
+      const joinedLocation = visit.location || visit.locations
+      const location = joinedLocation?.name || 'Unknown'
       acc[location] = (acc[location] || 0) + 1
       return acc
     }, {} as Record<string, number>),
@@ -202,7 +220,7 @@ export function generateServiceUtilizationReport(visits: any[]) {
     return acc
   }, {} as Record<string, number>)
 
-  return Object.entries(serviceCounts)
+  return (Object.entries(serviceCounts) as [string, number][]) 
     .map(([serviceId, count]) => ({
       serviceId,
       count,
