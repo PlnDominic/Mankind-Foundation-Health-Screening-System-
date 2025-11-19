@@ -40,4 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Ignore conflicting compiled page.js in visits/[id]
+src/app/visits/[id]/page.js
+
 .vercel
